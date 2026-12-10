@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="HitelesitesAPI/HitelesitesAPI.csproj" />
+  <Project Path="HitelesitesIdentity/HitelesitesIdentity.csproj" Id="c6c38794-9187-46bb-9873-623113ac95b4" />
 </Solution>
