@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="HitelesitesAPI/HitelesitesAPI.csproj" />
+  <Project Path="HitelesitesClientWPF/HitelesitesClientWPF.csproj" Id="175bfbd8-600d-4394-85ce-6de44598397a" />
   <Project Path="HitelesitesIdentity/HitelesitesIdentity.csproj" Id="c6c38794-9187-46bb-9873-623113ac95b4" />
 </Solution>

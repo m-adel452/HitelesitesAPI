@@ -1,9 +1,9 @@
-﻿using Duende.IdentityServer.Models;
+﻿using Duende.IdentityServer.Extensions;
+using Duende.IdentityServer.Models;
 using Duende.IdentityServer.Services;
 using HitelesitesIdentity.Models;
-using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
-using Duende.IdentityServer.Extensions;
+using System.Security.Claims;
 
 namespace HitelesitesIdentity
 {
@@ -23,20 +23,29 @@ namespace HitelesitesIdentity
         {
             if (!TryGetUserId(context.Subject, out int userId)) return;
 
-            // Csak a szükséges két mezőt kérjük le a DB-ből (nem töltjük be a jelszó hash-t)
-            var userData = await _context.Users
+            var loginName = await _context.Users
                 .AsNoTracking()
                 .Where(u => u.Id == userId)
-                .Select(u => new { u.LoginName, u.Status })
+                .Select(u => u.LoginName)
                 .FirstOrDefaultAsync(ct);
 
-            if (userData == null) return;
+            if (loginName == null) return;
 
-            context.IssuedClaims.AddRange(
-            [
-                new Claim("name", userData.LoginName),
-            new Claim("role", userData.Status)
-            ]);
+            var roles = await _context.Userroles
+                .AsNoTracking()
+                .Where(ur => ur.UserId == userId)
+                .Join(_context.Roles,
+                      ur => ur.RoleId,
+                      r => r.Id,
+                      (ur, r) => r.Megnevezes)
+                .ToListAsync(ct);
+
+            context.IssuedClaims.Add(new Claim("name", loginName));
+
+            foreach (var role in roles)
+            {
+                context.IssuedClaims.Add(new Claim("role", role));
+            }
         }
 
         public Task IsActiveAsync(IsActiveContext context)
@@ -50,7 +59,6 @@ namespace HitelesitesIdentity
                 return;
             }
 
-            // Gyors SQL EXISTS ellenőrzés a teljes rekord betöltése nélkül
             context.IsActive = await _context.Users
                 .AnyAsync(u => u.Id == userId && u.Active, ct);
         }

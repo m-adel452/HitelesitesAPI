@@ -3,4 +3,12 @@
 GET {{HitelesitesAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
-###
+### 1. Token kérése az IdentityServertől
+POST http://localhost:5000/connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=kliens_megnevezese&client_secret=legalább_32_karakter_hosszú_nehezen meghatározható_titkos_kulcs_kell_ide!!!&grant_type=password&username=admin&password=IDE_A_JELSZOT
+
+### 2. Védett végpont meghívása a kapott tokennel
+GET http://localhost:5245/api/Befizetes/GetAll
+Authorization: Bearer IDE_MASOLD_A_KAPOTT_TOKENTEDE
